@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-# PyInstaller 打包配置：单文件 图谱添加小工具_v1.0.exe（带窗口界面）
+# PyInstaller 打包配置：单文件 图谱添加小工具_v1.1.exe（带窗口界面）
 # 用法：在 Windows 下双击 build.bat，或执行  pyinstaller --noconfirm --clean 图谱添加小工具.spec
 
 a = Analysis(
@@ -22,7 +22,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='图谱添加小工具_v1.0',
+    name='图谱添加小工具_v1.1',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

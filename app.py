@@ -19,7 +19,7 @@ from tkinter import filedialog, messagebox, ttk
 import core
 
 APP_TITLE = "图谱添加小工具"
-APP_VERSION = "v1.0"
+APP_VERSION = "v1.1"
 
 BG = "#eef2f8"
 CARD = "#ffffff"

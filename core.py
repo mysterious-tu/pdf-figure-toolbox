@@ -261,6 +261,9 @@ def _merge_overlay(page, overlay):
         page.merge_transformed_page(overlay, Transformation().rotate(-90).translate(0, height))
     else:
         page.merge_page(overlay)
+    # pypdf 的 merge 会把原页面内容流解码后写成一条未压缩的明文流；
+    # 不重新压缩的话，整本输出会比原文件大好几倍（v1.1 修复）。
+    page.compress_content_streams()
 
 
 # ----------------------------------------------------------------------------
@@ -660,6 +663,8 @@ def convert_page_size(pdf_path, out_path, target="A4"):
             page.cropbox = box
         except Exception:
             pass
+        # add_transformation 同样会把内容流写成未压缩明文，逐页重新 Flate 压缩（v1.1 修复）
+        page.compress_content_streams()
 
     _copy_outline(reader, writer)
     _atomic_write(writer, out_path)

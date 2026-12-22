@@ -19,6 +19,6 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo [3/3] 完成！exe 位置：%~dp0dist\图谱添加小工具_v1.0.exe
-echo 双击 图谱添加小工具_v1.0.exe 即可打开窗口，不需要安装 Acrobat。
+echo [3/3] 完成！exe 位置：%~dp0dist\图谱添加小工具_v1.1.exe
+echo 双击 图谱添加小工具_v1.1.exe 即可打开窗口，不需要安装 Acrobat。
 pause
