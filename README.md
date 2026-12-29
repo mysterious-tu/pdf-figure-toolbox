@@ -12,21 +12,6 @@
 
 **启动更快、体积砍掉一半（本版优化）**：两处改动——① 只在特定功能里用到的第三方库（`openpyxl`、`reportlab` 的字体与画布模块）改为**用到时才导入**，双击后打开窗口的必经路径不再先加载它们；② 打包不再 `collect_all("pymupdf")`，只收 PyMuPDF 的核心原生库，去掉它自带的那套 40 MB 版面分析 ONNX 模型和只服务它的 `onnxruntime`（`hooks/hook-pymupdf.py` 覆盖了官方 hook，否则官方那句 `collect_data_files` 仍会把模型收进来）。结果：**exe 从 116 MB 降到 58.8 MB**，单文件启动从约 8.6 s 降到约 7.5 s。界面与输出完全一致（源码与冻结环境各跑 96 项测试全通过）。
 
-### 打包取舍与验证结论
-
-exe 内每一项的加与减都不是凭猜测，而是逐项做过「排除 → 打出来 → 真跑 → 看结果」：
-
-| 包 / 项 | 处置 | 依据与验证 |
-|---|---|---|
-| `pymupdf` 核心（`mupdfcpp64.dll` 13.8 MB + `_mupdf.pyd` 3.2 MB） | 保留 | 第 1 页真实预览、逐页取字全靠它；冻结环境实测能渲染出 pixmap |
-| `pymupdf/layout` 的 13 个 ONNX 模型（≈40 MB）+ `onnxruntime`（14.9 MB） | 排除 | 只服务 PyMuPDF 的版面分析；本工具只用 open / load_page / get_pixmap / get_text / Matrix / Rect，从不调用 layout |
-| `numpy`（8.6 MB） | **保留（定稿决定）** | 所有调用路径都不 import 它，所以排掉也能全部通过（48.44 MB / 7.42 s）。但保留只多 10.36 MB、启动实测无差别（58.80 MB / 7.47 s），换来依赖链完整——以后要加图像数组类功能不用重新配打包，故最终保留 |
-| `PIL`（5.4 MB） | **必须保留** | 试过排除：exe 能开、预览也正常，但一点「生成」立刻崩——`reportlab/lib/utils.py` 里硬性 `from PIL import Image` |
-| UPX | 配置项开着但实际未生效 | 本机 PATH 里没有 `upx.exe`，`upx=True` 没压缩任何东西，所以不存在「UPX 解压拖慢启动」的问题 |
-| 自定义 `hooks/hook-pymupdf.py` | **必须和 spec 放在一起** | 官方 hook 里的 `collect_data_files('pymupdf')` 会把 40 MB 模型重新收进来；单独把 spec 拷走打包，体积会回到 82 MB 以上 |
-
-验证方式：把 `完整测试\complete_test.py` 的 96 项用例**装进打包后的 exe 里运行**（测的是 exe 内嵌的冻结 core/app，不是磁盘源码），结果 96/96；源码环境另跑一次同样 96/96。
-
 同一版里把「书签转目录」做成参考 Acrobat「制作目录」对话框的完整面板，并补齐批量改名、字数统计、空白页清理、文档检测与整文件夹批处理；原有功能全部保留。
 
 **目录面板**
